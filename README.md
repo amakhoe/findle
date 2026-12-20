@@ -53,9 +53,26 @@ As regras são aplicadas na base de dados (RLS e funções), não só na interfa
 - Totais calculados na base de dados a partir das linhas.
 - Todas as alterações ficam no `audit_log` (só acréscimo).
 
-> A cadeia SHA-256 garante integridade, mas **não substitui a certificação do
-> software** junto da autoridade tributária (ex.: assinatura RSA e SAF-T exigidos
-> pela AGT em Angola ou pela AT em Portugal). Esse passo depende do país.
+### Moçambique
+
+- Metical (MZN), NUIT da instituição validado (9 dígitos) e obrigatório para emitir.
+- Nome, NUIT e morada do emissor e do cliente ficam copiados no documento emitido.
+- **Instituição → Impostos → "Carregar IVA de Moçambique"** cria IVA 16% (taxa
+  normal) e 5% (taxa reduzida). As isenções são acrescentadas à mão, com o
+  artigo do CIVA aplicável.
+
+> **Ainda não está feito, por depender de regulamentação da AT:**
+> - O envio mensal das facturas pelo e-Declaração (Aviso n.º 40/AT/DGI/2025)
+>   exige um ficheiro gerado por software **certificado pela AT**. O formato
+>   desse ficheiro (SAF-T MZ) e o processo de certificação ainda não estavam
+>   publicados nas fontes consultadas. Contacto da AT para certificação:
+>   efacturacao@at.gov.mz.
+> - A Lei n.º 10/2025 alterou o Código do IVA para a comunicação das facturas
+>   à AT; o regulamento ainda não estava publicado nas fontes consultadas.
+>
+> A cadeia de hash SHA-256 garante a integridade interna, mas não substitui a
+> assinatura que a certificação venha a exigir. Confirme com a AT e com o
+> Boletim da República antes de usar em produção.
 
 ## Configuração
 

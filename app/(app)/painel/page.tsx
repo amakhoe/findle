@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { requireInstitution } from "@/lib/auth";
 import { createServerSupabase } from "@/lib/supabase/server";
-import { kz } from "@/lib/format";
+import { mt } from "@/lib/format";
 
 export default function Page() {
   return (
@@ -31,11 +31,11 @@ async function Resumo() {
   const c = (caixa.data as { income: number; expense: number; balance: number }[] | null)?.[0];
 
   const cartoes = [
-    { titulo: "Faturado este mês", valor: kz(v?.gross_total) },
+    { titulo: "Faturado este mês", valor: mt(v?.gross_total) },
     { titulo: "Documentos emitidos", valor: String(v?.documents ?? 0) },
-    { titulo: "Entradas", valor: kz(c?.income) },
-    { titulo: "Saídas", valor: kz(c?.expense) },
-    { titulo: "Saldo do mês", valor: kz(c?.balance) },
+    { titulo: "Entradas", valor: mt(c?.income) },
+    { titulo: "Saídas", valor: mt(c?.expense) },
+    { titulo: "Saldo do mês", valor: mt(c?.balance) },
     { titulo: "Rascunhos por emitir", valor: String(rascunhos.count ?? 0) },
   ];
 

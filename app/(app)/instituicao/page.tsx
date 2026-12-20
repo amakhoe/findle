@@ -3,7 +3,7 @@ import { requireInstitution } from "@/lib/auth";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { tiposDocumento } from "@/lib/format";
 import { Campo, FormAcao } from "@/lib/form-acao";
-import { criarImposto, criarSerie, guardarInstituicao } from "./actions";
+import { carregarTaxasMocambique, criarImposto, criarSerie, guardarInstituicao } from "./actions";
 
 export default function Page() {
   return (
@@ -35,14 +35,14 @@ async function Conteudo() {
           <FormAcao acao={guardarInstituicao} botao="Guardar">
             <Campo label="Denominação social" name="legal_name" required defaultValue={i?.legal_name} />
             <Campo label="Nome comercial" name="trade_name" defaultValue={i?.trade_name ?? ""} />
-            <Campo label="NIF" name="tax_id" required defaultValue={i?.tax_id} />
-            <Campo label="Morada" name="address" defaultValue={i?.address ?? ""} />
+            <Campo label="NUIT" name="tax_id" required pattern="[0-9]{9}" title="9 dígitos" defaultValue={i?.tax_id} />
+            <Campo label="Morada" name="address" required defaultValue={i?.address ?? ""} />
             <Campo label="Cidade" name="city" defaultValue={i?.city ?? ""} />
             <Campo label="Email" name="email" type="email" defaultValue={i?.email ?? ""} />
             <Campo label="Telefone" name="phone" defaultValue={i?.phone ?? ""} />
           </FormAcao>
         ) : (
-          <p className="text-sm">{i?.legal_name} — NIF {i?.tax_id}</p>
+          <p className="text-sm">{i?.legal_name} — NUIT {i?.tax_id}</p>
         )}
       </section>
 
@@ -77,8 +77,13 @@ async function Conteudo() {
           ))}
         </ul>
         {eAdmin && (
+          <FormAcao acao={carregarTaxasMocambique} botao="Carregar IVA de Moçambique (16% e 5%)">
+            <span className="text-zinc-500">Isenções: acrescente-as abaixo com o artigo do CIVA aplicável.</span>
+          </FormAcao>
+        )}
+        {eAdmin && (
           <FormAcao acao={criarImposto} botao="Adicionar imposto">
-            <Campo label="Código" name="code" required placeholder="IVA14" />
+            <Campo label="Código" name="code" required placeholder="IVA16" />
             <Campo label="Descrição" name="description" required placeholder="IVA taxa geral" />
             <Campo label="Taxa %" name="rate" type="number" step="0.01" required />
             <Campo label="Motivo de isenção (se 0%)" name="exemption_reason" />

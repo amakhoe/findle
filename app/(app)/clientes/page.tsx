@@ -25,7 +25,7 @@ async function Conteudo() {
       {podeEmitir && (
         <FormAcao acao={criarCliente} botao="Adicionar cliente">
           <Campo label="Nome" name="name" required />
-          <Campo label="NIF" name="tax_id" />
+          <Campo label="NUIT" name="tax_id" />
           <Campo label="Email" name="email" type="email" />
           <Campo label="Telefone" name="phone" />
           <Campo label="Morada" name="address" />
@@ -33,7 +33,7 @@ async function Conteudo() {
       )}
       <table className="w-full text-sm">
         <thead className="text-left text-zinc-500">
-          <tr><th className="py-2">Nome</th><th>NIF</th><th>Email</th><th>Telefone</th></tr>
+          <tr><th className="py-2">Nome</th><th>NUIT</th><th>Email</th><th>Telefone</th></tr>
         </thead>
         <tbody>
           {data?.map((c) => (

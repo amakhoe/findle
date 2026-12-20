@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { kz, tiposDocumento } from "@/lib/format";
+import { mt, tiposDocumento } from "@/lib/format";
 import { criarRascunho, type LinhaInput } from "../actions";
 
 type Props = {
@@ -11,7 +11,7 @@ type Props = {
   origens: { id: string; full_number: string }[];
 };
 
-const novaLinha = (taxa = 14): LinhaInput => ({
+const novaLinha = (taxa = 16): LinhaInput => ({
   description: "",
   quantity: 1,
   unit_price: 0,
@@ -20,7 +20,7 @@ const novaLinha = (taxa = 14): LinhaInput => ({
 });
 
 export function FormularioDocumento({ series, clientes, taxas, origens }: Props) {
-  const taxaPadrao = Number(taxas[0]?.rate ?? 14);
+  const taxaPadrao = Number(taxas[0]?.rate ?? 16);
   const [serie, setSerie] = useState(series[0].id);
   const [cliente, setCliente] = useState("");
   const [data, setData] = useState(new Date().toISOString().slice(0, 10));
@@ -110,7 +110,7 @@ export function FormularioDocumento({ series, clientes, taxas, origens }: Props)
                     alterar(i, "exemption_reason", t?.exemption_reason ?? "");
                   }}
                 >
-                  {(taxas.length ? taxas : [{ code: "IVA", rate: 14, exemption_reason: null }]).map((t) => (
+                  {(taxas.length ? taxas : [{ code: "IVA16", rate: 16, exemption_reason: null }]).map((t) => (
                     <option key={t.code} value={t.rate}>{t.code} ({t.rate}%)</option>
                   ))}
                 </select>
@@ -125,7 +125,7 @@ export function FormularioDocumento({ series, clientes, taxas, origens }: Props)
       </button>
 
       <div className="flex items-center justify-between border-t pt-4">
-        <span className="text-lg font-semibold">Total: {kz(total)}</span>
+        <span className="text-lg font-semibold">Total: {mt(total)}</span>
         <button onClick={guardar} disabled={pendente} className="rounded-md bg-foreground px-4 py-2 text-background">
           {pendente ? "A guardar…" : "Guardar rascunho"}
         </button>

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { requireInstitution } from "@/lib/auth";
 import { createServerSupabase } from "@/lib/supabase/server";
-import { estados, kz, tiposDocumento } from "@/lib/format";
+import { estados, mt, tiposDocumento } from "@/lib/format";
 import { Anular, Emitir } from "./acoes";
 
 export default function Page() {
@@ -49,7 +49,7 @@ async function Lista() {
             <td>{tiposDocumento[d.doc_type]}</td>
             <td>{d.issue_date}</td>
             <td>{d.customer_name ?? "Consumidor final"}</td>
-            <td className="text-right">{kz(d.gross_total, d.currency)}</td>
+            <td className="text-right">{mt(d.gross_total, d.currency)}</td>
             <td>{estados[d.status]}</td>
             <td className="text-right">
               {d.status === "draft" && podeEmitir && <Emitir id={d.id} />}

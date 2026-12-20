@@ -25,9 +25,10 @@ async function rejects(p: Promise<unknown>, pattern: RegExp) {
 /** Cria a configuração mínima de uma instituição e devolve os ids. */
 async function seed(token: typeof adminA, prefix: string) {
   return env.as(token, async (q) => {
-    await q(`insert into institutions (legal_name, tax_id) values ($1, $2)`, [
+    await q(`insert into institutions (legal_name, tax_id, address, city) values ($1, $2, $3, 'Maputo')`, [
       `Instituição ${prefix}`,
-      `NIF-${prefix}`,
+      prefix === "A" ? "400000001" : "400000002",
+      `Av. 24 de Julho, ${prefix}`,
     ]);
     const serie = await q<{ id: string }>(
       `insert into document_series (doc_type, code, year) values ('FT', '2026', 2026) returning id`,
@@ -324,5 +325,59 @@ describe("integridade dos documentos fiscais", () => {
       q<{ credit_notes: string }>("select * from report_sales($1, $1, 'day')", [hoje]),
     );
     assert.equal(Number(rel.rows[0].credit_notes), 114);
+  });
+});
+
+describe("Moçambique", () => {
+  test("instituição usa MZN e NUIT de 9 dígitos", async () => {
+    const r = await env.as(adminA, (q) =>
+      q<{ country: string; currency: string }>("select country, currency from institutions"),
+    );
+    assert.deepEqual(r.rows[0], { country: "MZ", currency: "MZN" });
+    await rejects(
+      env.as(adminA, (q) => q("update institutions set tax_id = '12345'")),
+      /institutions_nuit_valido/,
+    );
+  });
+
+  test("emissão copia os dados do emissor e a moeda para o documento", async () => {
+    const doc = await draft(adminA, ids.serieA, ids.clienteA);
+    const r = await env.as(adminA, (q) =>
+      q<{ issuer_name: string; issuer_tax_id: string; issuer_address: string; currency: string }>(
+        "select * from issue_document($1)",
+        [doc],
+      ),
+    );
+    assert.equal(r.rows[0].issuer_name, "Instituição A");
+    assert.equal(r.rows[0].issuer_tax_id, "400000001");
+    assert.equal(r.rows[0].issuer_address, "Av. 24 de Julho, A, Maputo");
+    assert.equal(r.rows[0].currency, "MZN");
+  });
+
+  test("não emite sem o perfil fiscal da instituição", async () => {
+    const C = clerkToken("user_admin_c", "org_instituicao_c", "admin");
+    const doc = await env.as(C, async (q) => {
+      const s = await q<{ id: string }>(
+        "insert into document_series (doc_type, code, year) values ('FR', '2026', 2026) returning id",
+      );
+      const d = await q<{ id: string }>("insert into documents (series_id, customer_name) values ($1, 'X') returning id", [s.rows[0].id]);
+      await q(
+        "insert into document_lines (document_id, description, quantity, unit_price, tax_rate) values ($1, 'x', 1, 10, 16)",
+        [d.rows[0].id],
+      );
+      return d.rows[0].id;
+    });
+    await rejects(env.as(C, (q) => q("select issue_document($1)", [doc])), /dados fiscais/);
+  });
+
+  test("taxas de IVA carregadas só na instituição ativa e só por admin", async () => {
+    await rejects(env.as(membroA, (q) => q("select * from load_mozambique_taxes()")), /Só administradores/);
+    const r = await env.as(adminA, (q) => q<{ code: string; rate: string }>("select code, rate from load_mozambique_taxes()"));
+    assert.deepEqual(r.rows.map((t) => [t.code, Number(t.rate)]), [["IVA16", 16], ["IVA5", 5]]);
+    // repetir não duplica
+    const again = await env.as(adminA, (q) => q("select * from load_mozambique_taxes()"));
+    assert.equal(again.rows.length, 0);
+    const b = await env.as(adminB, (q) => q("select * from taxes"));
+    assert.equal(b.rows.length, 0);
   });
 });

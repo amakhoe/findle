@@ -1,14 +1,14 @@
-export function kz(valor: number | string | null | undefined, moeda = "AOA") {
-  return new Intl.NumberFormat("pt-AO", { style: "currency", currency: moeda }).format(Number(valor ?? 0));
+export function mt(valor: number | string | null | undefined, moeda = "MZN") {
+  return new Intl.NumberFormat("pt-MZ", { style: "currency", currency: moeda }).format(Number(valor ?? 0));
 }
 
 export const tiposDocumento: Record<string, string> = {
-  FT: "Fatura",
-  FR: "Fatura-recibo",
+  FT: "Factura",
+  FR: "Factura-recibo",
   RC: "Recibo",
   NC: "Nota de crédito",
   ND: "Nota de débito",
-  PP: "Pró-forma",
+  PP: "Factura pró-forma",
 };
 
 export const estados: Record<string, string> = {

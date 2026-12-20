@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { requireInstitution } from "@/lib/auth";
 import { createServerSupabase } from "@/lib/supabase/server";
-import { kz } from "@/lib/format";
+import { mt } from "@/lib/format";
 
 const periodos = { dia: "day", semana: "week", mes: "month" } as const;
 type Periodo = keyof typeof periodos;
@@ -85,12 +85,12 @@ async function Relatorio({ searchParams }: { searchParams: PageProps<"/relatorio
           {linhas.map((l) => (
             <tr key={l.period} className="border-t">
               <td className="py-2">{l.period}</td>
-              <td className="text-right">{kz(l.gross_total)}</td>
-              <td className="text-right">{kz(l.tax_total)}</td>
-              <td className="text-right">{kz(l.credit_notes)}</td>
-              <td className="text-right">{kz(l.income)}</td>
-              <td className="text-right">{kz(l.expense)}</td>
-              <td className="text-right">{kz(l.balance)}</td>
+              <td className="text-right">{mt(l.gross_total)}</td>
+              <td className="text-right">{mt(l.tax_total)}</td>
+              <td className="text-right">{mt(l.credit_notes)}</td>
+              <td className="text-right">{mt(l.income)}</td>
+              <td className="text-right">{mt(l.expense)}</td>
+              <td className="text-right">{mt(l.balance)}</td>
             </tr>
           ))}
           {!linhas.length && (

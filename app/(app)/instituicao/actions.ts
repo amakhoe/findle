@@ -74,3 +74,13 @@ export async function criarCliente(_: Estado, f: FormData): Promise<Estado> {
   revalidatePath("/clientes");
   return { ok: "Cliente criado." };
 }
+
+export async function carregarTaxasMocambique(): Promise<Estado> {
+  const { eAdmin } = await requireInstitution();
+  if (!eAdmin) return { erro: "Só administradores podem configurar impostos." };
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase.rpc("load_mozambique_taxes");
+  if (error) return { erro: error.message };
+  revalidatePath("/instituicao");
+  return { ok: data?.length ? "IVA 16% e 5% adicionados." : "As taxas já estavam configuradas." };
+}
