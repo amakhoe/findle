@@ -181,7 +181,11 @@ describe("isolamento entre instituições", () => {
 
   test("pedidos anónimos são recusados", async () => {
     await rejects(env.as(null, (q) => q("select * from customers")), /permission denied/);
-    await rejects(env.as(null, (q) => q("select * from report_sales(current_date, current_date)")), /permission denied/);
+    await rejects(
+      env.as(null, (q) => q("select * from report_sales(current_date, current_date)")),
+      /permission denied for function/,
+    );
+    await rejects(env.as(null, (q) => q("select issue_document(gen_random_uuid())")), /permission denied for function/);
   });
 
   test("aceita também o formato v1 do token do Clerk", async () => {
