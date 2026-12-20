@@ -7,11 +7,14 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:db": "node --test tests/*.test.ts"
+    "test:db": "node --test tests/*.test.ts",
+    "test:pdf": "node --import tsx --test tests/*.test.tsx",
+    "test": "npm run test:db && npm run test:pdf"
   },
   "dependencies": {
     "@clerk/localizations": "^4.30.0",
     "@clerk/nextjs": "^7.15.3",
+    "@react-pdf/renderer": "^4.9.2",
     "@supabase/supabase-js": "^2.120.1",
     "next": "16.5.3",
     "react": "19.3.1",
@@ -27,6 +30,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.16",
     "typescript": "^5"
   },
   "type": "module"

@@ -51,7 +51,10 @@ async function Lista() {
             <td>{d.customer_name ?? "Consumidor final"}</td>
             <td className="text-right">{mt(d.gross_total, d.currency)}</td>
             <td>{estados[d.status]}</td>
-            <td className="text-right">
+            <td className="flex items-center justify-end gap-2 py-2">
+              <a href={`/documentos/${d.id}/pdf`} target="_blank" rel="noopener" className="text-xs underline">
+                PDF
+              </a>
               {d.status === "draft" && podeEmitir && <Emitir id={d.id} />}
               {d.status === "issued" && eAdmin && <Anular id={d.id} />}
             </td>

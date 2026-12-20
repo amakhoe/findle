@@ -53,6 +53,16 @@ As regras são aplicadas na base de dados (RLS e funções), não só na interfa
 - Totais calculados na base de dados a partir das linhas.
 - Todas as alterações ficam no `audit_log` (só acréscimo).
 
+### PDF da factura
+
+`GET /documentos/<id>/pdf` (ligação "PDF" na lista de documentos) gera o PDF
+no servidor. O documento é lido com o token do utilizador, por isso o RLS
+devolve 404 para documentos de outra instituição. Contém: emissor e NUIT,
+cliente e NUIT, tipo e número, datas, linhas, taxa de IVA por linha, motivo de
+isenção, resumo do IVA por taxa, totais em MZN e código de integridade. Os
+rascunhos levam a marca "RASCUNHO — sem valor fiscal"; os anulados, "ANULADO" e
+o motivo. Os documentos emitidos usam os dados do emissor guardados na emissão.
+
 ### Moçambique
 
 - Metical (MZN), NUIT da instituição validado (9 dígitos) e obrigatório para emitir.
@@ -115,11 +125,15 @@ Primeiro uso: registe-se, crie a instituição, preencha **Instituição → Dad
 fiscais**, crie uma série (ex.: FT 2026) e um imposto, adicione um cliente e
 emita a primeira fatura.
 
-## Testes de isolamento
+## Testes
 
 ```bash
-npm run test:db
+npm test
 ```
+
+`npm run test:db` testa o isolamento e a integridade na base de dados;
+`npm run test:pdf` gera PDFs de exemplo em `tests/out/` e verifica o conteúdo
+(precisa do `pdftotext`, do pacote poppler-utils, para verificar o texto).
 
 Corre a migração num Postgres em memória (PGlite) e verifica, entre outros:
 uma instituição não lê, altera, apaga, referencia, emite nem anula dados de
